@@ -1,0 +1,10 @@
+# Uncomment and set values as needed
+
+# enable_server       = true
+# enable_dns          = true
+# aws_region          = "us-east-1"
+# instance_type       = "t4g.nano"
+# ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+# dns_target_ip       = ""       # Leave empty to auto-use server IP
+# tunnel_listen_port  = 2222
+# tunnel_user         = "ubuntu"
