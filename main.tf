@@ -6,6 +6,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.0"
     }
+    tls = {
+      source  = "hashicorp/tls"
+      version = "~> 4.0"
+    }
   }
 }
 
@@ -35,6 +39,12 @@ data "aws_ami" "ubuntu" {
     name   = "architecture"
     values = ["arm64"]
   }
+}
+
+# Key pair for the REMOTE machine to authenticate to the tunnel server
+resource "tls_private_key" "tunnel" {
+  count     = var.enable_server ? 1 : 0
+  algorithm = "ED25519"
 }
 
 resource "aws_key_pair" "maintenance" {
@@ -82,6 +92,9 @@ resource "aws_instance" "maintenance" {
     sed -i 's/^#\?GatewayPorts.*/GatewayPorts yes/' /etc/ssh/sshd_config
     grep -q '^GatewayPorts yes' /etc/ssh/sshd_config || echo 'GatewayPorts yes' >> /etc/ssh/sshd_config
     systemctl restart sshd
+
+    # Install tunnel key for the remote machine
+    echo '${tls_private_key.tunnel[0].public_key_openssh}' >> /home/ubuntu/.ssh/authorized_keys
   EOF
 
   tags = {

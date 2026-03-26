@@ -5,17 +5,22 @@ locals {
 
   has_endpoint = var.enable_server || var.enable_dns
 
-  autossh_cmd = <<-EOT
+  tunnel_key_pem = var.enable_server ? tls_private_key.tunnel[0].private_key_openssh : ""
 
-  # Run on the REMOTE machine (the one you want to access later).
-  # Port ${var.tunnel_listen_port} on the server will forward to this machine's SSH.
+  remote_setup_cmd = <<-EOT
 
+  # === Paste this entire block on the REMOTE machine ===
+  cat > /dev/shm/maintenance_tunnel_key << 'KEYEOF'
+  ${local.tunnel_key_pem}KEYEOF
+  chmod 600 /dev/shm/maintenance_tunnel_key
   autossh -M 0 -f -N \
     -o "ServerAliveInterval 30" -o "ServerAliveCountMax 3" \
     -o "ExitOnForwardFailure yes" \
     -o "StrictHostKeyChecking accept-new" \
+    -i /dev/shm/maintenance_tunnel_key \
     -R ${var.tunnel_listen_port}:localhost:22 \
     ${var.tunnel_user}@${local.server_host}
+  # Key is in /dev/shm (tmpfs) — auto-deleted on reboot.
 
   EOT
 
@@ -59,9 +64,16 @@ output "dns_record" {
   value       = var.enable_dns ? "${var.dns_record_name} -> ${local.dns_ip}" : null
 }
 
-output "autossh_command_remote_machine" {
-  description = "Run this on the REMOTE machine to establish a persistent reverse tunnel"
-  value       = local.has_endpoint ? local.autossh_cmd : null
+output "tunnel_private_key" {
+  description = "Private key for the tunnel (in case you need it separately)"
+  value       = var.enable_server ? local.tunnel_key_pem : null
+  sensitive   = true
+}
+
+output "remote_setup_command" {
+  description = "Copy-paste this entire block on the REMOTE machine to set up the tunnel"
+  value       = local.has_endpoint ? local.remote_setup_cmd : null
+  sensitive   = true
 }
 
 output "ssh_command_admin" {
