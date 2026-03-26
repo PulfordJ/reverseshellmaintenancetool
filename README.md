@@ -1,6 +1,6 @@
 # Reverse Shell Maintenance Tool
 
-Provisions a cheap, ephemeral cloud server (AWS EC2 t4g.nano, ~$0.004/hr) and optionally a DNS record, then outputs a single copy-paste command to establish a persistent reverse SSH tunnel from a remote machine. Useful for reaching machines behind NAT/firewalls for maintenance.
+Provisions a cheap, ephemeral cloud server (AWS EC2 t4g.nano, ~$0.004/hr) and optionally a DNS record, then outputs a single copy-paste command to establish a persistent reverse SSH tunnel from a remote machine. Useful for reaching machines behind NAT/firewalls for maintenance of a remote server. For example, perhaps you're about to edit tailscale configuration of a server in another country but you'd like a ephemeral and cheap, backup way to access said server if the configuration does not work!
 
 ## Architecture
 
